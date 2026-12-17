@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>A&amp;C</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f131b">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{--g1:#0f131b;--g2:#1c2740;--ink:#f1f4f9;--mute:#b4bdcc;--line:rgba(255,255,255,.16);--acc:#ffffff;--ok:#4ade80;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+body[data-mode="chat"]{--g1:#0f766e;--g2:#1e3a8a}
+body[data-mode="ask"]{--g1:#0b0b12;--g2:#4c1d95}
+body[data-mode="quiz"]{--g1:#be185d;--g2:#ea580c}
+body[data-mode="tutor"]{--g1:#022c22;--g2:#0f172a}
+body[data-mode="claude"]{--g1:#312e81;--g2:#7c3aed}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;color:var(--ink);background:linear-gradient(160deg,var(--g1),var(--g2)) fixed;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.5}
+.deco{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:0}
+.deco span{position:absolute;opacity:.16;user-select:none}
+.deco .lang{padding:2px 10px;border-radius:10px;color:#fff;font-weight:800;opacity:.22}
+main{position:relative;z-index:1;max-width:640px;margin:0 auto;padding:14px 16px 40px}
+[hidden]{display:none!important}
+.top{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.top>div{flex:1;min-width:0}
+.hi{font-size:1.15rem;font-weight:800}
+.av{width:52px;height:52px;border-radius:50%;border:2px solid var(--line);background:rgba(255,255,255,.12);color:#fff;font-size:1.3rem;font-weight:800;cursor:pointer;overflow:hidden;padding:0;display:grid;place-items:center;flex:none}
+.av img,.avs img{width:100%;height:100%;object-fit:cover}
+.avs{width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,.2);display:grid;place-items:center;font-size:.8rem;font-weight:800;overflow:hidden;flex:none}
+.mute{color:var(--mute);font-size:.85rem;margin:0;overflow-wrap:anywhere}
+.logo{display:block;width:100%;max-width:200px;margin:0 auto 14px;border-radius:14px}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tile{border:1px solid var(--line);border-radius:20px;padding:16px 12px;color:#fff;font:inherit;text-align:left;cursor:pointer;display:grid;gap:4px;min-height:130px}
+.tile i{font-style:normal;font-size:2.2rem}
+.tile b{font-size:1rem}
+.tile span{font-size:.78rem;opacity:.85}
+.tile[data-m="chat"]{background:linear-gradient(150deg,#0f766e,#1e3a8a)}
+.tile[data-m="ask"]{background:linear-gradient(150deg,#111827,#6d28d9)}
+.tile[data-m="quiz"]{background:linear-gradient(150deg,#be185d,#ea580c)}
+.tile[data-m="tutor"]{background:linear-gradient(150deg,#047857,#0f172a)}
+.tile[data-m="claude"]{background:linear-gradient(150deg,#4338ca,#a855f7);grid-column:1/-1;min-height:96px}
+.bar{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.bar h2{font-size:1.25rem}
+.ghost{background:rgba(255,255,255,.1);border:1px solid var(--line);border-radius:99px;padding:6px 14px;cursor:pointer;font:inherit;font-size:.85rem;color:var(--ink)}
+.card{background:rgba(10,14,22,.62);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:18px;padding:14px;display:grid;gap:10px;margin-bottom:12px}
+h2{margin:0;font-size:1.05rem}
+textarea,input,select{width:100%;font:inherit;color:var(--ink);background:rgba(0,0,0,.35);border:1px solid var(--line);border-radius:12px;padding:11px 12px}
+textarea{min-height:78px;resize:vertical}
+:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.btn{background:#fff;color:#111;border:0;border-radius:12px;padding:12px;font:inherit;font-weight:800;cursor:pointer}
+.btn:disabled{opacity:.5}
+.chat{display:grid;gap:10px;max-height:52vh;overflow:auto;padding:2px}
+.mrow{display:flex;gap:8px;align-items:flex-end}
+.mrow.r{flex-direction:row-reverse}
+.msg{padding:9px 12px;border-radius:16px;max-width:85%;overflow-wrap:anywhere;background:rgba(255,255,255,.14)}
+.msg small{display:block;color:var(--mute);margin-bottom:2px}
+.msg.h,.msg.u{background:#fff;color:#111;margin-left:auto}
+.msg.h small,.msg.u small{color:#555}
+.msg pre{background:#05070b;color:#d7e3f4;padding:10px;border-radius:8px;overflow-x:auto;margin:6px 0;font-size:.85rem}
+.quote{font-size:.8rem;opacity:.75;border-left:3px solid #999;padding-left:8px;margin-bottom:4px}
+.win{background:rgba(22,101,52,.85);border:1px solid var(--ok);border-radius:12px;padding:10px 12px;text-align:center;font-weight:800}
+.opt{text-align:left;background:rgba(0,0,0,.3);border:1px solid var(--line);border-radius:12px;padding:12px;font:inherit;color:var(--ink);cursor:pointer}
+.row{display:flex;gap:8px;align-items:center;justify-content:space-between}
+.pr{display:flex;gap:8px;align-items:center}
+.modal{position:fixed;inset:0;background:rgba(5,8,13,.93);display:grid;place-items:center;padding:20px;z-index:20}
+.modal .card{max-width:360px;width:100%;margin:0}
+.fx{position:fixed;top:-30px;font-size:1.6rem;pointer-events:none;z-index:30;animation:fall 2.2s linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(360deg);opacity:.7}}
+@media (prefers-reduced-motion:reduce){.fx{display:none}}
+</style>
+</head>
+<body data-mode="menu">
+<div class="deco" id="deco" aria-hidden="true"></div>
+<main>
+<header class="top">
+<button class="av" id="avb" type="button" aria-label="Change profile picture"><img id="avi" alt="" hidden><span id="avt">A</span></button>
+<div><div class="hi" id="hi"></div><p class="mute">Tap your picture to change it</p></div>
+<button class="ghost" id="chg" type="button">Nickname</button>
+</header>
+<input type="file" id="avf" accept="image/*" hidden>
+<div class="bar" id="bar" hidden><button class="ghost" id="back" type="button">← Back</button><h2 id="mt"></h2></div>
+
+<section id="menu">
+<img class="logo" src="logo.jpg" alt="A&amp;C logo">
+<div class="tiles" id="tiles">
+<button class="tile" data-m="chat"><i>👥</i><b>Friend chat</b><span>Group chat with your people</span></button>
+<button class="tile" data-m="ask"><i>🎭</i><b>Anonymous</b><span>Ask without a name</span></button>
+<button class="tile" data-m="quiz"><i>🤝</i><b>Who knows me</b><span>Test your friends</span></button>
+<button class="tile" data-m="tutor"><i>💻</i><b>Code tutor</b><span>Learn step by step</span></button>
+<button class="tile" data-m="claude"><i>❓</i><b>Ask AI</b><span>Ask anything, get a clear answer</span></button>
+</div>
+<p class="mute" id="wins" style="text-align:center;margin-top:12px"></p>
+<p class="mute" style="text-align:center"><a href="privacy.html" style="color:inherit">Privacy and terms</a></p>
+</section>
+
+<section id="home" hidden>
+<div class="card"><h2 id="ctitle">Create a room</h2>
+<input id="cname" maxlength="40" placeholder="Room name">
+<button class="btn" id="cmake" type="button">Create room</button>
+<p class="mute" id="cnote"></p></div>
+<div class="card"><h2>Join with a code</h2>
+<input id="jcode" maxlength="14" placeholder="Room code" autocapitalize="characters">
+<input id="jhost" maxlength="10" placeholder="Host key (only if you are the host)" autocapitalize="characters">
+<button class="btn" id="jgo" type="button">Join</button></div>
+<p class="mute" id="hs"></p>
+<div id="mine"></div>
+</section>
+
+<section id="room" hidden>
+<div class="card">
+<div class="row"><h2 id="rtitle"></h2></div>
+<p class="mute" id="rinfo"></p>
+<div><p class="mute" id="rcode"></p><button class="ghost" id="rcopy" type="button" style="margin-top:6px">Copy invite</button></div>
+<button class="btn" id="rjoin" type="button" hidden>Join this room</button>
+<p class="mute" id="rs"></p>
+</div>
+<div id="ask" hidden><div class="card">
+<div class="chat" id="clist" aria-live="polite"></div>
+<p class="mute" id="target" hidden></p>
+<form id="cf" style="display:grid;gap:8px"><textarea id="ct" maxlength="500" required></textarea><button class="btn" id="cb" type="submit">Send</button></form>
+</div></div>
+<div id="qz" hidden>
+<div class="card" id="qhost" hidden><h2>Write questions about you</h2>
+<p class="mute">Example: What would I prefer? Give four choices and mark the right one. Up to 10 questions.</p>
+<div id="qblocks" style="display:grid;gap:10px"></div>
+<button class="ghost" id="qadd" type="button">Add another question</button>
+<button class="btn" id="qpub" type="button">Publish quiz to the room</button></div>
+<div class="card" id="qplay"></div>
+<div class="card" id="qboard"></div>
+</div>
+</section>
+
+<section id="tutor" hidden>
+<div class="card"><div class="chat" id="tchat" aria-live="polite"></div>
+<div class="win" id="win" hidden></div>
+<form id="tf" style="display:grid;gap:8px"><textarea id="tt" placeholder="Type your answer or your code here" required></textarea><button class="btn" id="tb" type="submit">Send</button></form>
+<button class="ghost" id="reset" type="button">Start over</button></div>
+</section>
+
+<section id="claude" hidden>
+<div class="card"><div class="chat" id="clchat" aria-live="polite"></div>
+<form id="clf" style="display:grid;gap:8px"><textarea id="clt" placeholder="❓ Ask me anything" required></textarea><button class="btn" id="clb" type="submit">Ask</button></form>
+<button class="ghost" id="clr" type="button">Clear chat</button></div>
+</section>
+</main>
+
+<div class="modal" id="nm" hidden>
+<form class="card" id="nf"><h2>Choose your nickname</h2>
+<p class="mute">A&amp;C greets you by this name. It is never shown in anonymous rooms.</p>
+<input id="ni" maxlength="20" placeholder="Your nickname" required>
+<button class="btn" type="submit">Save nickname</button></form>
+</div>
+
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/12.5.0/firebase-app.js";
+import {initializeAppCheck,ReCaptchaEnterpriseProvider} from "https://www.gstatic.com/firebasejs/12.5.0/firebase-app-check.js";
+import {getAuth,signInAnonymously} from "https://www.gstatic.com/firebasejs/12.5.0/firebase-auth.js";
+import {getFirestore,doc,getDoc,setDoc,addDoc,collection,onSnapshot,query,orderBy,limit,runTransaction} from "https://www.gstatic.com/firebasejs/12.5.0/firebase-firestore.js";
+import {getAI,getGenerativeModel,GoogleAIBackend} from "https://www.gstatic.com/firebasejs/12.5.0/firebase-ai.js";
+
+/* STEP 1: paste your Firebase web app settings here (see SETUP.md) */
+const CFG={apiKey:"AIzaSyDLUKpxjAcuu51WuFmtJmlHk3N_UiDIurA",authDomain:"ac-chat-4585b.firebaseapp.com",projectId:"ac-chat-4585b",storageBucket:"ac-chat-4585b.firebasestorage.app",messagingSenderId:"114817046740",appId:"1:114817046740:web:b79177a4d34e5a69834341"};
+/* Optional: App Check site key (reCAPTCHA Enterprise), needed if the Firebase console enforces App Check for AI */
+const APPCHECK_KEY="6LdwQ0kuAAAAAEZw15cxQrN8grVCjrEpK5B7ka1b";
+/* Gemini model name: use the current one shown in the Firebase console (AI Logic) */
+const MODEL="gemini-2.5-flash";
+
+(function(){
+var $=function(i){return document.getElementById(i)};
+function ls(k,d){try{var v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}}
+function sv(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+function mk(t,c,x){var n=document.createElement(t);if(c)n.className=c;if(x!=null)n.textContent=x;return n}
+var APP=location.origin+location.pathname,MAX=30,AL="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+var MODES={chat:{i:"👥",n:"Friend chat",t:"chat"},ask:{i:"🎭",n:"Anonymous",t:"ask"},quiz:{i:"🤝",n:"Who knows me",t:"quiz"},tutor:{i:"💻",n:"Code tutor"},claude:{i:"❓",n:"Ask AI"}};
+var NOTE={chat:"A private group chat for you and up to 30 friends. Names and profile pictures are shown.",ask:"You host. Friends ask you questions and nobody, not even you, sees who asked.",quiz:"Write A to D questions about yourself and see which friend knows you best."};
+var nick=ls("ac-nick",""),av=ls("ac-av",""),wins=ls("ac-wins",0),hist=ls("ac-tutor",[]),cl=ls("ac-cl",[]),me="",rooms=ls("ac-rooms",[]),
+ db=null,sample=null,R=null,unsubs=[],built=false,mode=null;
+function okAv(s){return typeof s=="string"&&/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(s)&&s.length<20000}
+function avEl(a,name){var d=mk("div","avs");if(okAv(a)){var i=mk("img");i.src=a;i.alt="";d.appendChild(i)}else d.textContent=(name||"?").charAt(0).toUpperCase();return d}
+
+/* ---------- encryption ---------- */
+var enc=new TextEncoder(),dec=new TextDecoder();
+function b64(b){var s="";new Uint8Array(b).forEach(function(x){s+=String.fromCharCode(x)});return btoa(s)}
+function unb64(s){var b=atob(s),a=new Uint8Array(b.length);for(var i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return a}
+async function sha(s){return Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",enc.encode(s)))).map(function(x){return x.toString(16).padStart(2,"0")}).join("")}
+async function keyFor(code){var m=await crypto.subtle.importKey("raw",enc.encode(code),"PBKDF2",false,["deriveKey"]);return crypto.subtle.deriveKey({name:"PBKDF2",salt:enc.encode("a&c-v1"),iterations:100000,hash:"SHA-256"},m,{name:"AES-GCM",length:256},false,["encrypt","decrypt"])}
+async function seal(k,o){var iv=crypto.getRandomValues(new Uint8Array(12));return b64(iv)+"."+b64(await crypto.subtle.encrypt({name:"AES-GCM",iv:iv},k,enc.encode(JSON.stringify(o))))}
+async function unseal(k,s){try{var p=s.split(".");return JSON.parse(dec.decode(await crypto.subtle.decrypt({name:"AES-GCM",iv:unb64(p[0])},k,unb64(p[1]))))}catch(e){return null}}
+function rnd(n){var a=crypto.getRandomValues(new Uint8Array(n)),s="";a.forEach(function(x){s+=AL[x%32]});return s}
+function norm(s){return(s||"").toUpperCase().replace(/[^A-Z0-9]/g,"")}
+function fmt(c){return c.slice(0,5)+"-"+c.slice(5)}
+async function roomId(code){return(await sha("id:"+code)).slice(0,24)}
+
+/* ---------- profile, welcome, celebration ---------- */
+function greet(){
+ var h=new Date().getHours(),p=h<12?"Good morning":h<18?"Good afternoon":"Good evening";
+ $("hi").textContent=nick?p+", "+nick+" 👋":"Welcome 👋";
+ $("wins").textContent=wins?"Your wins so far: "+wins+" 🏆":"";
+ $("nm").hidden=!!nick;$("avt").textContent=(nick||"A").charAt(0).toUpperCase();
+ if(okAv(av)){$("avi").src=av;$("avi").hidden=false;$("avt").hidden=true}else{$("avi").hidden=true;$("avt").hidden=false}
+}
+$("avb").onclick=function(){$("avf").click()};
+$("avf").onchange=function(){
+ var f=this.files[0];if(!f)return;var fr=new FileReader();
+ fr.onload=function(){var im=new Image();im.onload=function(){
+  var c=document.createElement("canvas");c.width=c.height=64;var s=Math.min(im.width,im.height);
+  c.getContext("2d").drawImage(im,(im.width-s)/2,(im.height-s)/2,s,s,0,0,64,64);
+  av=c.toDataURL("image/jpeg",.7);sv("ac-av",av);greet()};im.src=fr.result};
+ fr.readAsDataURL(f);
+};
+$("nf").addEventListener("submit",function(e){e.preventDefault();var n=$("ni").value.trim();if(!n)return;nick=n;sv("ac-nick",n);greet()});
+$("chg").onclick=function(){$("ni").value=nick;$("nm").hidden=false};
+function celebrate(msg){
+ wins++;sv("ac-wins",wins);greet();
+ if(msg){$("win").hidden=false;$("win").textContent=msg}
+ var set=["🎉","🏆","✨","🎊","⭐"];
+ for(var i=0;i<34;i++){var s=mk("span","fx",set[i%5]);s.style.left=Math.random()*96+"vw";s.style.animationDelay=Math.random()*.8+"s";document.body.appendChild(s);setTimeout(function(x){x.remove()},3400,s)}
+}
+
+/* ---------- modes and themed decor ---------- */
+var DECO={menu:["🛡️","✨","💬","❓"],chat:["👥","💬","😊","📸","🫶"],ask:["🎭","🎭","🕶️","🤫"],quiz:["🤝","🧑‍🤝‍🧑","💞","🎯","🫂"],tutor:["Py","JS","C++","Java","HTML","CSS","SQL","PHP","Go","C#","TS","Kt"],claude:["❓","❔","💡","✨"]},
+ LC=["#2563eb","#ca8a04","#dc2626","#ea580c","#7c3aed","#0891b2","#16a34a","#db2777"];
+function deco(m){
+ var d=$("deco");d.textContent="";var set=DECO[m]||DECO.menu;
+ for(var i=0;i<24;i++){var s=mk("span","",set[i%set.length]);
+  s.style.left=(i*37%92)+"%";s.style.top=(i*53%90)+"%";s.style.fontSize=(24+i*7%30)+"px";s.style.transform="rotate("+(i*29%50-25)+"deg)";
+  if(m=="tutor"){s.className="lang";s.style.background=LC[i%LC.length];s.style.fontSize=(14+i*5%16)+"px"}
+  d.appendChild(s)}
+}
+function go(s){["menu","home","room","tutor","claude"].forEach(function(x){$(x).hidden=x!=s});$("bar").hidden=s=="menu"}
+function setMode(m){
+ mode=m;document.body.setAttribute("data-mode",m||"menu");deco(m||"menu");
+ if(!m){go("menu");return}
+ $("mt").textContent=MODES[m].i+" "+MODES[m].n;
+ if(m=="tutor"){go("tutor");if(!hist.length&&nick)startTutor()}
+ else if(m=="claude"){go("claude");drawList($("clchat"),cl)}
+ else{go("home");$("ctitle").textContent="Create a "+MODES[m].n+" room";$("cnote").textContent=NOTE[m]+" Rooms are encrypted with a secret code that only you share.";listRooms()}
+}
+$("tiles").addEventListener("click",function(e){var b=e.target.closest(".tile");if(b)setMode(b.getAttribute("data-m"))});
+$("back").onclick=function(){if(R){leave();go("home")}else setMode(null)};
+
+/* ---------- rooms ---------- */
+function hmsg(t){$("hs").textContent=t}
+function listRooms(){
+ var b=$("mine");b.textContent="";
+ rooms.filter(function(r){return r.type==MODES[mode].t}).forEach(function(r){
+  var c=mk("div","card"),row=mk("div","row");
+  row.appendChild(mk("h2","",r.name));
+  var o=mk("button","btn","Open");o.type="button";o.style.padding="8px 16px";o.onclick=function(){openRoom(r)};row.appendChild(o);c.appendChild(row);
+  c.appendChild(mk("p","mute",r.host?"You are the host":"Member"));
+  var f=mk("button","ghost","Remove from my list");f.type="button";f.onclick=function(){rooms=rooms.filter(function(x){return x.code!=r.code});sv("ac-rooms",rooms);listRooms()};c.appendChild(f);
+  b.appendChild(c)});
+}
+$("cmake").onclick=async function(){
+ if(!db){hmsg("Not connected yet. Check your internet and the Firebase setup.");return}
+ var name=$("cname").value.trim();if(!name){hmsg("Give the room a name.");return}
+ var code=rnd(10),hk=rnd(6),id=await roomId(code),key=await keyFor(code),type=MODES[mode].t;
+ try{
+  await setDoc(doc(db,"rooms/"+id),{t:type,hh:await sha("host:"+code+":"+hk),n:await seal(key,{name:name}),createdAt:Date.now(),count:0});
+  var e={code:code,hostkey:hk,host:true,type:type,name:name};rooms.push(e);sv("ac-rooms",rooms);
+  $("cname").value="";hmsg("");listRooms();openRoom(e);
+ }catch(err){hmsg("Could not create the room. You may only have view access.")}
+};
+$("jgo").onclick=async function(){
+ if(!db){hmsg("Not connected yet. Check your internet and the Firebase setup.");return}
+ var code=norm($("jcode").value),hk=norm($("jhost").value);
+ if(code.length!=10){hmsg("Enter the 10 character room code.");return}
+ try{
+  var id=await roomId(code),s=await getDoc(doc(db,"rooms/"+id));
+  if(!s.exists()){hmsg("Room not found. Check the code.");return}
+  var d=s.data(),key=await keyFor(code),meta=await unseal(key,d.n);
+  if(!meta){hmsg("Wrong code.");return}
+  var host=false;
+  if(hk){if(await sha("host:"+code+":"+hk)!==d.hh){hmsg("Wrong host key.");return}host=true}
+  var old=rooms.filter(function(r){return r.code==code})[0],e=old&&old.host&&!host?old:{code:code,hostkey:host?hk:"",host:host,type:d.t,name:meta.name};
+  rooms=rooms.filter(function(r){return r.code!=code}).concat(e);sv("ac-rooms",rooms);
+  $("jcode").value="";$("jhost").value="";hmsg("");
+  for(var k in MODES)if(MODES[k].t==d.t)setMode(k);
+  openRoom(e);
+ }catch(err){hmsg("Could not join. Try again.")}
+};
+function leave(){unsubs.forEach(function(f){try{f()}catch(e){}});unsubs=[];R=null;built=false}
+async function dec2(rr,docs){
+ var a=await Promise.all(docs.map(async function(d){var x=d.data(),p=await unseal(rr.key,x.c);return p?Object.assign({id:d.id,t:x.createdAt},p):null}));
+ return a.filter(Boolean);
+}
+async function openRoom(e){
+ leave();
+ var rr=R={e:e,id:await roomId(e.code),key:await keyFor(e.code),count:0,joined:null,msgs:[],quiz:null,results:[],target:null},base="rooms/"+rr.id,t=e.type;
+ go("room");$("rtitle").textContent=e.name;$("rs").textContent="";
+ $("ask").hidden=t=="quiz";$("qz").hidden=t!="quiz";$("qhost").hidden=!e.host;
+ $("rcode").textContent="Room code: "+fmt(e.code)+(e.host?"   Host key (keep secret): "+e.hostkey:"");
+ $("ct").placeholder=t=="chat"?"Message your group":(e.host?"Write your reply":"Ask the host a question");
+ $("cb").textContent=t=="chat"?"Send":(e.host?"Reply":"Ask anonymously");
+ if(t=="quiz"&&e.host&&!built){built=true;$("qblocks").textContent="";addBlock()}
+ var bad=function(){$("rs").textContent="Could not load the room."};
+ unsubs.push(onSnapshot(doc(db,base),function(s){rr.count=s.exists()?(s.data().count||0):0;draw()},bad));
+ unsubs.push(onSnapshot(doc(db,base+"/people/"+me),function(s){rr.joined=s.exists()?{n:s.data().n}:null;draw()},bad));
+ if(t!="quiz")unsubs.push(onSnapshot(query(collection(db,base+"/msgs"),orderBy("createdAt","desc"),limit(100)),async function(s){var a=await dec2(rr,s.docs);if(R!==rr)return;rr.msgs=a;draw()},bad));
+ else{
+  unsubs.push(onSnapshot(doc(db,base+"/quiz/main"),async function(s){var q=s.exists()?await unseal(rr.key,s.data().c):null;if(R!==rr)return;rr.quiz=q;draw()},bad));
+  unsubs.push(onSnapshot(collection(db,base+"/results"),async function(s){var a=await dec2(rr,s.docs);if(R!==rr)return;rr.results=a;draw()},bad));
+ }
+ draw();
+}
+function joinedMe(){return R&&R.joined}
+function draw(){
+ if(!R)return;var host=R.e.host,j=joinedMe(),t=R.e.type;
+ $("rinfo").textContent=MODES[{chat:"chat",ask:"ask",quiz:"quiz"}[t]].i+" Members: "+R.count+" of "+MAX+(host?". You are the host.":"");
+ $("rjoin").hidden=t=="chat"?!!j:(host||!!j);
+ if(t=="quiz")drawQuiz(host,j);else drawMsgs(host,j);
+}
+$("rjoin").onclick=async function(){
+ var rr=R,rref=doc(db,"rooms/"+rr.id);
+ try{
+  await runTransaction(db,async function(tx){
+   var rs=await tx.get(rref),c=rs.data().count||0;
+   if(c>=MAX)throw new Error("full");
+   tx.update(rref,{count:c+1});
+   tx.set(doc(db,"rooms/"+rr.id+"/people/"+me),{n:c+1,joinedAt:Date.now()});
+  });$("rs").textContent="";
+ }catch(e){$("rs").textContent=String(e.message).indexOf("full")>-1?"This room is full (30 of 30).":"Could not join. Try again."}
+};
+$("rcopy").onclick=function(){
+ var t="Join my A&C room: "+APP+"\nRoom code: "+fmt(R.e.code);
+ if(navigator.clipboard)navigator.clipboard.writeText(t).then(function(){$("rs").textContent="Invite copied ✅"},function(){$("rs").textContent=t});else $("rs").textContent=t;
+};
+
+/* chat and anonymous rooms */
+function drawMsgs(host,j){
+ var list=$("clist"),t=R.e.type;list.textContent="";
+ var byId={};R.msgs.forEach(function(m){byId[m.id]=m});
+ var items=R.msgs.slice().sort(function(a,b){return a.t-b.t});
+ if(!items.length)list.appendChild(mk("p","mute","No messages yet."));
+ items.forEach(function(m){
+  var mine=t=="chat"&&m.uid==me,right=m.k=="a"||mine,row=mk("div","mrow"+(right?" r":""));
+  if(t=="chat")row.appendChild(avEl(m.av,m.who));
+  var b=mk("div","msg "+(right?"h":"q"));b.appendChild(mk("small","",m.k=="a"?"Host":(mine?"You":m.who)));
+  if(m.k=="a"&&byId[m.to])b.appendChild(mk("div","quote",byId[m.to].text.slice(0,80)));
+  b.appendChild(mk("div","",m.text));
+  if(t=="ask"&&host&&m.k=="q"){var r=mk("button","ghost","Reply");r.type="button";r.style.marginTop="6px";r.onclick=function(){R.target=m;drawMsgs(host,j)};b.appendChild(r)}
+  row.appendChild(b);list.appendChild(row)});
+ list.scrollTop=1e9;
+ $("cf").hidden=t=="chat"?!j:!(host||j);
+ $("target").hidden=!(t=="ask"&&host&&R.target);if(R.target&&host)$("target").textContent="Replying to: "+R.target.text.slice(0,60);
+}
+$("cf").addEventListener("submit",async function(ev){
+ ev.preventDefault();var x=$("ct").value.trim();if(!x||!R)return;$("cb").disabled=true;
+ var j=joinedMe(),t=R.e.type,p=t=="chat"?{k:"m",who:nick||"Friend",av:av,uid:me,text:x}:(R.e.host?{k:"a",who:"Host",text:x,to:R.target?R.target.id:null}:{k:"q",who:"Anon "+(j?j.n:"?"),text:x});
+ try{await addDoc(collection(db,"rooms/"+R.id+"/msgs"),{c:await seal(R.key,p),createdAt:Date.now()});$("ct").value="";R.target=null;$("rs").textContent=""}
+ catch(e){$("rs").textContent="Could not send."}
+ $("cb").disabled=false;
+});
+
+/* who knows me best room */
+function addBlock(){
+ var n=$("qblocks").children.length;if(n>=10)return;
+ var c=mk("div","card");c.style.margin="0";
+ var q=mk("input");q.placeholder="Question "+(n+1)+", for example: What would I prefer?";q.maxLength=120;c.appendChild(q);
+ "ABCD".split("").forEach(function(L){var o=mk("input");o.placeholder="Choice "+L;o.maxLength=60;c.appendChild(o)});
+ var s=mk("select");"ABCD".split("").forEach(function(L,i){var o=mk("option","","Correct answer: "+L);o.value=i;s.appendChild(o)});c.appendChild(s);
+ $("qblocks").appendChild(c);
+}
+$("qadd").onclick=addBlock;
+$("qpub").onclick=async function(){
+ var qs=[],ok=true;
+ Array.prototype.forEach.call($("qblocks").children,function(c){
+  var f=c.querySelectorAll("input"),q=f[0].value.trim(),o=[1,2,3,4].map(function(i){return f[i].value.trim()});
+  if(!q&&!o.join(""))return;if(!q||o.some(function(x){return!x}))ok=false;
+  qs.push({q:q,o:o,c:+c.querySelector("select").value});
+ });
+ if(!ok||!qs.length){$("rs").textContent="Fill the question and all four choices in each block.";return}
+ try{await setDoc(doc(db,"rooms/"+R.id+"/quiz/main"),{c:await seal(R.key,{qs:qs,owner:nick||"the host"}),createdAt:Date.now()});$("rs").textContent="Quiz published 🎉"}
+ catch(e){$("rs").textContent="Could not publish."}
+};
+function drawQuiz(host,j){
+ var p=$("qplay");if(!p.querySelector(".opt")){p.textContent="";
+  if(!R.quiz)p.appendChild(mk("p","mute",host?"Publish your quiz above. Friends can play once it is live.":"The host has not published a quiz yet."));
+  else if(host)p.appendChild(mk("p","mute","Your quiz is live with "+R.quiz.qs.length+" questions."));
+  else if(!j){p.appendChild(mk("p","mute","Join this room to play."))}
+  else{
+   var mine=R.results.filter(function(r){return r.id==me})[0];
+   p.appendChild(mk("h2","","How well do you know "+R.quiz.owner+"? 🤝"));
+   if(mine)p.appendChild(mk("p","","Your score: "+mine.score+" of "+mine.total));
+   var b=mk("button","btn",mine?"Play again":"Start the quiz");b.type="button";b.onclick=function(){play(p)};p.appendChild(b);
+  }}
+ var bd=$("qboard");bd.textContent="";bd.appendChild(mk("h2","","Who knows "+(R.quiz?R.quiz.owner:"the host")+" best"));
+ if(!R.results.length)bd.appendChild(mk("p","mute","No scores yet."));
+ R.results.slice().sort(function(a,b){return b.score-a.score}).forEach(function(r,i){var w=mk("div","pr");w.appendChild(avEl(r.av,r.taker));w.appendChild(mk("span","",(i==0?"🏆 ":"")+r.taker+": "+r.score+" of "+r.total));bd.appendChild(w)});
+}
+function play(card){
+ var z=R.quiz,i=0,score=0,rr=R;
+ function step(){
+  card.textContent="";if(i>=z.qs.length)return done();
+  var q=z.qs[i];
+  card.appendChild(mk("p","mute","Question "+(i+1)+" of "+z.qs.length));card.appendChild(mk("h2","",q.q));
+  q.o.forEach(function(t,k){var b=mk("button","opt","ABCD"[k]+". "+t);b.type="button";b.onclick=function(){if(k==q.c)score++;i++;step()};card.appendChild(b)});
+ }
+ async function done(){
+  var great=score/z.qs.length>=.6;
+  card.appendChild(mk("h2","",great?"🎉 You know "+z.owner+" well, "+nick+"!":"Nice try, "+nick+"!"));
+  card.appendChild(mk("p","",score+" out of "+z.qs.length+" correct"));
+  if(great)celebrate("");
+  try{await setDoc(doc(db,"rooms/"+rr.id+"/results/"+me),{c:await seal(rr.key,{taker:nick||"Friend",av:av,score:score,total:z.qs.length}),createdAt:Date.now()})}catch(e){}
+  setTimeout(function(){if(R===rr)drawQuiz(false,joinedMe())},0);
+ }
+ step();
+}
+
+/* ---------- AI helpers: code tutor and Ask Claude ---------- */
+function showMsg(el,role,text){
+ var m=mk("div","msg "+(role=="user"?"u":"a"));
+ text.split("```").forEach(function(part,i){
+  if(i%2){var p=mk("pre");p.textContent=part.replace(/^[a-z]*\n/,"").trim();m.appendChild(p)}
+  else if(part.trim())m.appendChild(mk("div","",part.trim()))});
+ el.appendChild(m);el.scrollTop=1e9;
+}
+function drawList(el,arr){el.textContent="";arr.forEach(function(h){showMsg(el,h.role,h.content)})}
+async function aiTurn(el,arr,instr,btn){
+ if(!sample){showMsg(el,"assistant","The AI is not connected yet. Check your internet and the Firebase setup.");return null}
+ btn.disabled=true;
+ var tr=arr.slice(-20).map(function(m){return(m.role=="user"?"User: ":"Assistant: ")+m.content}).join("\n");
+ var prompt=instr+"\nUser nickname: "+nick+"\n\nConversation so far:\n"+tr+"\n\nWrite only the Assistant's next reply.";
+ var h=mk("div","msg a","Thinking...");el.appendChild(h);var t=null;
+ try{t=(await sample.generateContent(prompt)).response.text();h.remove()}catch(e){h.textContent="Could not answer just now. Please try again."}
+ btn.disabled=false;return t;
+}
+var INSTR="You are the A&C Tutor, a warm, patient coding tutor teaching a complete beginner Python, one tiny step at a time. Each reply: explain ONE small idea in 2 to 4 short sentences with a tiny example in a fenced code block, then give ONE small exercise and stop and wait. When the learner answers: if it is correct, begin your reply with the exact token [SUCCESS], congratulate them in one short line, then teach the next small idea and give the next exercise. If it is wrong, do not reveal the answer at once: give a hint and let them retry. Keep every reply under 140 words, use simple words and a few emojis. Order: print(), variables, text, numbers, input(), if/else, loops, lists, functions. Never start [SUCCESS] unless the learner truly solved the last exercise.",
+ INSTR2="You are a friendly assistant inside the A&C app. Answer clearly in simple words, under 150 words, and use a few emojis.";
+async function tutorTurn(){
+ $("win").hidden=true;var t=await aiTurn($("tchat"),hist,INSTR,$("tb"));if(t==null)return;
+ var ok=t.indexOf("[SUCCESS]")>-1;t=t.replace("[SUCCESS]","").trim();
+ hist.push({role:"assistant",content:t});sv("ac-tutor",hist.slice(-40));showMsg($("tchat"),"assistant",t);
+ if(ok)celebrate("🎉 Congratulations, "+nick+"! You got it right!");
+}
+function startTutor(){hist=[{role:"user",content:"Hi, I am "+nick+" and I am a complete beginner. Please start lesson 1."}];sv("ac-tutor",hist);drawList($("tchat"),hist);tutorTurn()}
+$("tf").addEventListener("submit",function(e){e.preventDefault();var t=$("tt").value.trim();if(!t)return;$("tt").value="";hist.push({role:"user",content:t});sv("ac-tutor",hist.slice(-40));showMsg($("tchat"),"user",t);tutorTurn()});
+$("reset").onclick=function(){if(nick)startTutor()};
+$("clf").addEventListener("submit",async function(e){
+ e.preventDefault();var q=$("clt").value.trim();if(!q)return;$("clt").value="";
+ cl.push({role:"user",content:q});showMsg($("clchat"),"user",q);
+ var t=await aiTurn($("clchat"),cl,INSTR2,$("clb"));if(t==null)return;
+ cl.push({role:"assistant",content:t});sv("ac-cl",cl.slice(-40));showMsg($("clchat"),"assistant",t);
+});
+$("clr").onclick=function(){cl=[];sv("ac-cl",cl);$("clchat").textContent=""};
+
+/* ---------- boot ---------- */
+greet();deco("menu");
+(async function(){
+ if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(function(){});
+ if(String(CFG.apiKey).indexOf("PASTE")==0){hmsg("Setup needed: add your Firebase settings to index.html (see SETUP.md).");return}
+ try{
+  var fa=initializeApp(CFG);
+  if(APPCHECK_KEY)initializeAppCheck(fa,{provider:new ReCaptchaEnterpriseProvider(APPCHECK_KEY),isTokenAutoRefreshEnabled:true});
+  var cred=await signInAnonymously(getAuth(fa));me=cred.user.uid;db=getFirestore(fa);
+  try{sample=getGenerativeModel(getAI(fa,{backend:new GoogleAIBackend()}),{model:MODEL})}catch(e){}
+ }catch(e){hmsg("Could not connect. Check your internet and the Firebase setup.")}
+})();
+})();
+</script>
+</body>
+</html>
